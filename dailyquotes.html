@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Quote App</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #6a11cb, #2575fc);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .container {
+      width: 100%;
+      max-width: 500px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      padding: 30px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+    h1 {
+      margin-bottom: 20px;
+      font-size: 24px;
+      font-weight: bold;
+    }
+    .quote-box {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+      font-size: 18px;
+      font-style: italic;
+    }
+    .author {
+      margin-top: 10px;
+      font-size: 14px;
+      font-style: normal;
+    }
+    button {
+      margin: 5px;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .refresh-btn { background: #ffdd57; color: black; }
+    .share-btn { background: #28a745; color: white; }
+    .favorite-btn { background: #ff4757; color: white; }
+    button:hover { opacity: 0.8; }
+    .favorites {
+      margin-top: 20px;
+      text-align: left;
+    }
+    .favorites h3 {
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+    .favorite-quote {
+      font-size: 14px;
+      margin: 5px 0;
+      padding: 8px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>✨ Daily Inspiration ✨</h1>
+    <div class="quote-box">
+      <span id="quoteText">Loading...</span>
+      <div class="author" id="quoteAuthor"></div>
+    </div>
+    <button class="refresh-btn" id="refreshBtn">New Quote</button>
+    <button class="share-btn" id="shareBtn">Share</button>
+    <button class="favorite-btn" id="favoriteBtn">Save Favorite</button>
+
+    <div class="favorites" id="favoritesList">
+      <h3>⭐ Favorite Quotes</h3>
+      <div id="favoriteQuotes"></div>
+    </div>
+  </div>
+
+  <script>
+    const quotes = [
+      { text: "Believe you can and you're halfway there.", author: "Theodore Roosevelt" },
+      { text: "Your time is limited, so don’t waste it living someone else’s life.", author: "Steve Jobs" },
+      { text: "The best way to get started is to quit talking and begin doing.", author: "Walt Disney" },
+      { text: "Dream bigger. Do bigger.", author: "Unknown" },
+      { text: "It always seems impossible until it’s done.", author: "Nelson Mandela" },
+      { text: "Happiness depends upon ourselves.", author: "Aristotle" },
+      { text: "Don’t let yesterday take up too much of today.", author: "Will Rogers" }
+    ];
+
+    const quoteText = document.getElementById("quoteText");
+    const quoteAuthor = document.getElementById("quoteAuthor");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const shareBtn = document.getElementById("shareBtn");
+    const favoriteBtn = document.getElementById("favoriteBtn");
+    const favoriteQuotesDiv = document.getElementById("favoriteQuotes");
+
+    let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+
+    // Function to get daily random quote
+    function getDailyQuote() {
+      const today = new Date().toDateString();
+      let stored = JSON.parse(localStorage.getItem("dailyQuote"));
+      if (!stored || stored.date !== today) {
+        const randomIndex = Math.floor(Math.random() * quotes.length);
+        stored = { quote: quotes[randomIndex], date: today };
+        localStorage.setItem("dailyQuote", JSON.stringify(stored));
+      }
+      return stored.quote;
+    }
+
+    function showQuote() {
+      const q = getDailyQuote();
+      quoteText.textContent = `"${q.text}"`;
+      quoteAuthor.textContent = `- ${q.author}`;
+    }
+
+    // Show favorites
+    function renderFavorites() {
+      favoriteQuotesDiv.innerHTML = "";
+      favorites.forEach((f, index) => {
+        const div = document.createElement("div");
+        div.className = "favorite-quote";
+        div.textContent = `"${f.text}" — ${f.author}`;
+        favoriteQuotesDiv.appendChild(div);
+      });
+    }
+
+    // Refresh quote
+    refreshBtn.addEventListener("click", () => {
+      const randomIndex = Math.floor(Math.random() * quotes.length);
+      const q = quotes[randomIndex];
+      quoteText.textContent = `"${q.text}"`;
+      quoteAuthor.textContent = `- ${q.author}`;
+      localStorage.setItem("dailyQuote", JSON.stringify({ quote: q, date: new Date().toDateString() }));
+    });
+
+    // Share quote
+    shareBtn.addEventListener("click", () => {
+      const quote = quoteText.textContent + " " + quoteAuthor.textContent;
+      if (navigator.share) {
+        navigator.share({ text: quote });
+      } else {
+        navigator.clipboard.writeText(quote);
+        alert("Quote copied to clipboard! 📋");
+      }
+    });
+
+    // Save favorite
+    favoriteBtn.addEventListener("click", () => {
+      const currentQuote = { text: quoteText.textContent.replace(/"/g,''), author: quoteAuthor.textContent.replace('-', '').trim() };
+      favorites.push(currentQuote);
+      localStorage.setItem("favorites", JSON.stringify(favorites));
+      renderFavorites();
+    });
+
+    // Initialize
+    showQuote();
+    renderFavorites();
+  </script>
+</body>
+</html>
